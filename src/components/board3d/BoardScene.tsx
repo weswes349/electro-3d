@@ -148,8 +148,13 @@ function ScanLine({ rows }: { rows: number }) {
   useFrame((state) => {
     if (start.current === null) start.current = state.clock.elapsedTime
     const t = seg(state.clock.elapsedTime - start.current, 0.3, 2.1)
-    if (ref.current) ref.current.position.y = h / 2 - t * h
-    if (mat.current) mat.current.opacity = t <= 0 || t >= 1 ? 0 : Math.sin(Math.PI * t) * 0.9
+    // uniquement pendant l'apparition, en vue tableau
+    const on = useExplorerStore.getState().phase === 'board' && t > 0 && t < 1
+    if (ref.current) {
+      ref.current.position.y = h / 2 - t * h
+      ref.current.visible = on
+    }
+    if (mat.current) mat.current.opacity = on ? Math.sin(Math.PI * t) * 0.9 : 0
   })
   return (
     <mesh ref={ref} position={[0, h / 2, 1.5]} renderOrder={8}>
