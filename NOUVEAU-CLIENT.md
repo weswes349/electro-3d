@@ -34,13 +34,14 @@ Tu as mon accord pour créer le dépôt GitHub public « [client-0042] » sur mo
 À la fin, donne-moi l'adresse à mettre dans le QR code et la liste de ce qui reste à vérifier sur site.
 ```
 
-### Sur un autre ordinateur (collègue)
+### Sur un autre ordinateur (collègue autonome)
 
 Le collègue a besoin d'un PC Windows, de l'application Claude (onglet **Code**) et de **son propre compte
-GitHub** : les sites de ses clients seront sur son compte. Il crée un dossier `ELECTRO 3D` dans ses
-Documents, ouvre une nouvelle session Claude sur ce dossier, colle le prompt ci-dessous (crochets remplis)
-et glisse la photo et le PDF dans le message. La première fois, Claude installe les outils (avec son accord)
-et lui fait se connecter à GitHub ; les fois suivantes, il passe directement au client.
+GitHub**. Il crée un dossier `ELECTRO 3D` dans ses Documents, ouvre une nouvelle session Claude sur ce
+dossier, colle le prompt ci-dessous (crochets remplis) et glisse la photo et le PDF dans le message.
+La première fois, Claude installe les outils (avec son accord), lui fait se connecter à GitHub et crée **sa
+propre copie du modèle**, sans lien avec le dépôt d'origine. Ensuite il est autonome : ses clients, son
+compte, son modèle.
 
 ```text
 ELECTRO 3D — nouveau client.
@@ -51,16 +52,24 @@ ELECTRO 3D — nouveau client.
 - Correspondances vérifiées sur site, disjoncteur → équipements : [ex. « D3 = four ; D7 = prises cuisine », ou « aucune »]
 
 1. Préparation (ne fais que ce qui manque) :
-   - vérifie que Node.js (version LTS), Git et GitHub CLI sont installés ; s'il en manque, propose-moi de les
-     installer avec winget et attends mon accord ;
-   - vérifie que GitHub CLI est connecté à mon compte (gh auth status) ; sinon lance la connexion à GitHub,
-     explique-moi simplement quoi faire (code à valider dans le navigateur) et attends que ce soit fait ;
-   - si le dossier « modele » n'existe pas dans le dossier de cette session, récupère le modèle avec
-     « gh repo clone weswes349/electro-3d modele » ; s'il existe, mets-le à jour avec « git pull ».
+   - Node.js (version LTS), Git et GitHub CLI : s'il en manque, propose-moi de les installer avec winget et
+     attends mon accord.
+   - GitHub CLI connecté à mon compte (gh auth status) : sinon lance la connexion à GitHub, explique-moi
+     simplement quoi faire (code à valider dans le navigateur) et attends que ce soit fait.
+   - Mon modèle : si le dossier « modele » n'existe pas dans le dossier de cette session, crée-le une seule fois :
+     a. « gh repo clone weswes349/electro-3d modele » ;
+     b. supprime la remote « origin » : ce modèle devient le mien, sans lien avec le dépôt d'origine ;
+     c. dans CLAUDE.md, NOUVEAU-CLIENT.md et README.md, remplace les mentions du dépôt weswes349/electro-3d
+        et de son site par mon propre dépôt modèle ;
+     d. règle l'identité git du modèle avec mon login GitHub et mon adresse noreply GitHub
+        (<id>+<login>@users.noreply.github.com, valeurs de gh api user), puis crée sur mon compte le dépôt
+        PRIVÉ « electro-3d-modele » et envoie-y le modèle (sans publier de site).
+     Si le dossier « modele » existe déjà, ne le modifie pas.
 2. Suis ensuite exactement la procédure « Procédure pour Claude » de modele\NOUVEAU-CLIENT.md, sans modifier
    le modèle lui-même.
 
-Tu as mon accord pour créer le dépôt GitHub public « [client-0042] » sur mon compte et pour y publier le site.
+Tu as mon accord pour créer sur mon compte le dépôt privé « electro-3d-modele » (la première fois seulement)
+et le dépôt public « [client-0042] », et pour publier le site de ce client.
 Réponds-moi en français, simplement. À la fin, donne-moi l'adresse à mettre dans le QR code et la liste de ce
 qui reste à vérifier sur site.
 ```
