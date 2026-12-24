@@ -17,7 +17,7 @@ npm run dev
 
 Ouvrir http://localhost:5173.
 
-Pour tester depuis un smartphone sur le même Wi-Fi (QR code) : `npm run dev:mobile`, puis
+Pour tester depuis un smartphone sur le même Wi-Fi : `npm run dev:mobile`, puis
 ouvrir l'adresse « Network » affichée par Vite.
 
 ## Mettre en ligne (GitHub Pages)
@@ -31,13 +31,18 @@ https://weswes349.github.io/electro-3d/
 
 ## Parcours
 
+Le QR code (à générer avec n'importe quel site de QR code) contient l'adresse du tableau :
+on arrive directement sur le tableau 3D.
+
 | URL | Contenu |
 | --- | --- |
-| `/` | Simulation du scan du QR code, liste des tableaux |
-| `/tableau/residence-jonquille-bat-a` | Fiche du tableau : bâtiment, adresse fictive, statut, QR code |
-| `/tableau/residence-jonquille-bat-a/explorer` | Tableau 3D interactif |
-| `…/explorer?disjoncteur=D16` | Ouvre directement un disjoncteur |
-| `…/explorer?vue=plan` | Plan en vue d'ensemble des circuits |
+| `/` | Redirige vers le tableau par défaut |
+| `/tableau/residence-jonquille-bat-a` | Tableau 3D interactif (adresse à mettre dans le QR code) |
+| `…?disjoncteur=D16` | Ouvre directement un disjoncteur |
+| `…?vue=plan` | Plan en vue d'ensemble des circuits |
+
+Quand on touche un disjoncteur, le plan s'affiche en entier, sans zoom automatique :
+seuls les équipements du circuit s'allument. Le zoom reste possible à la main (pincement, boutons + / −).
 
 ## Données
 
@@ -62,5 +67,5 @@ ne sont pas connus : ils sont tous marqués `mapping: 'demo'` (données de démo
 
 ### Ajouter un tableau
 
-Créer un `Panel` (avec un `slug` unique, qui devient l'URL du QR code), l'ajouter à
+Créer un `Panel` (avec un `slug` unique, qui devient l'adresse du QR code), l'ajouter à
 `datasets[].panels` dans `src/data/index.ts` et le référencer dans `building.dwellings[].panelIds`.

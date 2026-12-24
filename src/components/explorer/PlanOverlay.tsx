@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useTransform } from 'framer-motion'
 import { ChevronUp, Layers, MapPinned } from 'lucide-react'
 import type { PanelContext } from '@/data'
@@ -30,8 +30,7 @@ export function PlanOverlay({ ctx, onLocateOnBoard }: Props) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const anchorRef = useRef<HTMLDivElement>(null)
   const [inspected, setInspected] = useState<string | null>(null)
-  const [focusToken, setFocusToken] = useState(0)
-  const [focusEq, setFocusEq] = useState<string | null>(null)
+  const [ping, setPing] = useState<{ token: number; ids: string[] }>({ token: 0, ids: [] })
   const [sheetOpen, setSheetOpen] = useState(false)
   const [interactive, setInteractive] = useState(false)
 
@@ -69,27 +68,19 @@ export function PlanOverlay({ ctx, onLocateOnBoard }: Props) {
 
   const energized = (phase === 'plan' && mode === 'device') || (phase === 'overview' && Boolean(overviewCircuitId))
 
-  // sur petit écran, le plan se cadre automatiquement sur le circuit allumé
-  useEffect(() => {
-    if (!energized || isDesktop || !selection?.lit.length) return
-    const t = window.setTimeout(() => setFocusToken((n) => n + 1), 1400)
-    return () => window.clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [energized, isDesktop, selection?.device?.id, overviewCircuitId])
-
   const singleCircuit = selection?.circuits.length === 1 ? selection.circuits[0] : undefined
   const onEquipmentClick = (eq: Equipment) => {
     if (editMode && singleCircuit) toggleEquipment(singleCircuit, eq.id)
     setInspected(eq.id)
   }
 
+  // le plan ne zoome jamais tout seul : on fait seulement clignoter les équipements concernés
   const showEquipments = () => {
-    setFocusToken((n) => n + 1)
+    setPing({ token: Date.now(), ids: selection?.lit.map((l) => l.equipment.id) ?? [] })
     setSheetOpen(false)
   }
   const focusEquipment = (id: string) => {
-    setFocusEq(null)
-    requestAnimationFrame(() => setFocusEq(id))
+    setPing({ token: Date.now(), ids: [id] })
     setInspected(id)
     setSheetOpen(false)
   }
@@ -126,8 +117,8 @@ export function PlanOverlay({ ctx, onLocateOnBoard }: Props) {
           inspectedId={inspected}
           onInspect={setInspected}
           onEquipmentClick={onEquipmentClick}
-          focusToken={focusToken}
-          focusEquipmentId={focusEq}
+          ping={ping}
+          hidden={phase === 'board'}
         />
         <EquipmentInspector ctx={ctx} equipmentId={inspected} onClose={() => setInspected(null)} />
         {editMode && singleCircuit && (
@@ -183,7 +174,6 @@ export function PlanOverlay({ ctx, onLocateOnBoard }: Props) {
           if (d.kind === 'differentiel') return
           const s = useExplorerStore.getState()
           s.set({ overviewCircuitId: s.overviewCircuitId === d.circuitId ? null : d.circuitId ?? null })
-          setFocusToken((n) => n + 1)
         }}
       />
       {overviewCircuitId && (

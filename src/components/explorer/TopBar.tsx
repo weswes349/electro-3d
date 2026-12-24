@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ChevronRight, Home } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { ArrowLeft, ChevronRight } from 'lucide-react'
 import type { PanelContext } from '@/data'
 import { useExplorerStore } from '@/store/explorerStore'
 import { deviceColor, deviceShortSpec } from '@/lib/resolve'
@@ -38,11 +37,10 @@ export function TopBar({ ctx, onBack }: Props) {
             Retour au tableau
           </motion.button>
         ) : (
-          <motion.div key="logo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pointer-events-auto">
-            <Link to={`/tableau/${ctx.panel.slug}`} className="glass-soft flex h-12 items-center gap-3 rounded-2xl pr-4 pl-1.5">
+          <motion.div key="logo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="glass-soft flex h-12 items-center rounded-2xl pr-3 pl-1.5">
               <Logo compact />
-              <Home className="size-4 text-slate-400" />
-            </Link>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { animate, motion } from 'framer-motion'
 import { findPanelBySlug } from '@/data'
 import { overviewProgress, transitionProgress, useExplorerStore } from '@/store/explorerStore'
@@ -8,6 +8,7 @@ import { TopBar } from '@/components/explorer/TopBar'
 import { BoardHud } from '@/components/explorer/BoardHud'
 import { PlanOverlay } from '@/components/explorer/PlanOverlay'
 import { useFontsReady } from '@/lib/hooks'
+import { Logo } from '@/components/ui/Primitives'
 
 const OPEN_DURATION = 2.9
 const CLOSE_DURATION = 2.5
@@ -119,8 +120,9 @@ export default function ExplorerPage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [closeToBoard])
 
-  if (!ctx) return <Navigate to="/" replace />
-  if (!ctx.panel.modeled) return <Navigate to={`/tableau/${ctx.panel.slug}`} replace />
+  if (!ctx) return <PanelMessage title="Tableau introuvable" text="Ce QR code ne correspond à aucun tableau enregistré." />
+  if (!ctx.panel.modeled)
+    return <PanelMessage title={`Tableau ${ctx.panel.code}`} text="Ce tableau n’est pas encore modélisé en 3D." />
 
   return (
     <div className="bg-tech fixed inset-0 overflow-hidden">
@@ -137,6 +139,18 @@ export default function ExplorerPage() {
       <PlanOverlay ctx={ctx} onLocateOnBoard={locateOnBoard} />
       {/* vignettage */}
       <div className="pointer-events-none fixed inset-0 z-[5] bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(2,4,9,0.65))]" />
+    </div>
+  )
+}
+
+function PanelMessage({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="bg-tech fixed inset-0 grid place-items-center p-6">
+      <div className="glass max-w-sm rounded-3xl p-6 text-center">
+        <Logo />
+        <h1 className="mt-5 text-lg font-semibold text-white">{title}</h1>
+        <p className="mt-2 text-sm text-slate-400">{text}</p>
+      </div>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch'
-import { Maximize2, Minus, Plus, ScanSearch } from 'lucide-react'
+import { Maximize2, Minus, Plus } from 'lucide-react'
 import type { Equipment, FloorPlan, Vec2 } from '@/domain/types'
 import type { Selection } from '@/lib/resolve'
 import { PlanSymbol } from './PlanSymbols'
@@ -17,8 +17,10 @@ export interface ElectricalPlanProps {
   inspectedId?: string | null
   onInspect?: (id: string | null) => void
   onEquipmentClick?: (eq: Equipment) => void
-  focusToken?: number
-  focusEquipmentId?: string | null
+  /** équipements à faire clignoter (sans déplacer ni zoomer le plan) */
+  ping?: { token: number; ids: string[] }
+  /** plan masqué : on revient à la vue entière pour la prochaine ouverture */
+  hidden?: boolean
 }
 
 const NEUTRAL = '#8ea3bf'
@@ -65,8 +67,8 @@ export function ElectricalPlan({
   inspectedId,
   onInspect,
   onEquipmentClick,
-  focusToken = 0,
-  focusEquipmentId,
+  ping,
+  hidden = false,
 }: ElectricalPlanProps) {
   const tw = useRef<ReactZoomPanPinchRef>(null)
   const [vx, vy, vw, vh] = plan.viewBox
@@ -80,30 +82,10 @@ export function ElectricalPlan({
   const colors = useMemo(() => [...new Set(selection?.lit.map((l) => l.color) ?? [])], [selection])
   const byId = useMemo(() => new Map(plan.equipments.map((e) => [e.id, e])), [plan])
 
-  const focusBox = useMemo(() => {
-    const pts = selection?.lit.map((l) => [l.equipment.x, l.equipment.y] as Vec2) ?? []
-    if (!pts.length) return null
-    const xs = pts.map((p) => p[0])
-    const ys = pts.map((p) => p[1])
-    const pad = 34
-    const x = Math.min(...xs) - pad
-    const y = Math.min(...ys) - pad
-    return { x, y, w: Math.max(...xs) + pad - x, h: Math.max(...ys) + pad - y }
-  }, [selection])
-
-  // recentrage demandé (« voir les équipements associés »)
+  // le plan s'ouvre toujours en vue entière (aucun zoom automatique)
   useEffect(() => {
-    if (!focusToken) return
-    const api = tw.current
-    if (!api) return
-    if (focusBox) api.zoomToElement('plan-focus-box' as unknown as HTMLElement, undefined, 700, 'easeInOutCubic')
-    else api.resetTransform(600)
-  }, [focusToken, focusBox])
-
-  useEffect(() => {
-    if (!focusEquipmentId) return
-    tw.current?.zoomToElement(`eq-${focusEquipmentId}` as unknown as HTMLElement, 3.2, 650, 'easeInOutCubic')
-  }, [focusEquipmentId])
+    if (hidden) tw.current?.resetTransform(0)
+  }, [hidden])
 
   const origin = plan.origin
 
@@ -117,7 +99,7 @@ export function ElectricalPlan({
         centerOnInit
         limitToBounds={false}
         wheel={{ step: 0.12 }}
-        doubleClick={{ mode: 'zoomIn', step: 0.7 }}
+        doubleClick={{ disabled: true }}
         pinch={{ step: 6 }}
       >
         <TransformComponent wrapperStyle={{ width: '100%', height: '100%' }} contentStyle={{ width: '100%', height: '100%' }}>
@@ -533,18 +515,38 @@ export function ElectricalPlan({
               <circle cx={origin[0]} cy={origin[1]} r={14} fill="none" stroke="#3ee8ff" strokeWidth={0.6} opacity={0.5} className="animate-pulse-soft" style={{ transformOrigin: `${origin[0]}px ${origin[1]}px` }} />
             </g>
 
-            {focusBox && (
-              <rect id="plan-focus-box" x={focusBox.x} y={focusBox.y} width={focusBox.w} height={focusBox.h} fill="none" pointerEvents="none" />
-            )}
+            {/* clignotement « voir les équipements » : le plan ne bouge pas */}
+            <g pointerEvents="none">
+              {ping?.ids.map((id) => {
+                const e = byId.get(id)
+                if (!e) return null
+                const c = litMap.get(id) ?? '#ffffff'
+                return [0, 0.5, 1].map((d) => (
+                  <motion.circle
+                    key={`${ping.token}-${id}-${d}`}
+                    cx={e.x}
+                    cy={e.y}
+                    r={9}
+                    fill="none"
+                    stroke={c}
+                    strokeWidth={1.6}
+                    style={{ transformOrigin: `${e.x}px ${e.y}px` }}
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: [0, 1, 0], scale: [0.6, 2.4, 3.4] }}
+                    transition={{ duration: 1.1, delay: d, ease: 'easeOut' }}
+                  />
+                ))
+              })}
+            </g>
           </svg>
         </TransformComponent>
-        <PlanControls api={tw} onFocus={focusBox ? () => tw.current?.zoomToElement('plan-focus-box' as unknown as HTMLElement, undefined, 600) : undefined} />
+        <PlanControls api={tw} />
       </TransformWrapper>
     </div>
   )
 }
 
-function PlanControls({ api, onFocus }: { api: React.RefObject<ReactZoomPanPinchRef | null>; onFocus?: () => void }) {
+function PlanControls({ api }: { api: React.RefObject<ReactZoomPanPinchRef | null> }) {
   const btn =
     'grid size-10 place-items-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-95'
   return (
@@ -558,11 +560,6 @@ function PlanControls({ api, onFocus }: { api: React.RefObject<ReactZoomPanPinch
       <button className={btn} onClick={() => api.current?.resetTransform(500)} aria-label="Vue entière">
         <Maximize2 className="size-4" />
       </button>
-      {onFocus && (
-        <button className={btn} onClick={onFocus} aria-label="Cadrer le circuit">
-          <ScanSearch className="size-4" />
-        </button>
-      )}
     </div>
   )
 }
