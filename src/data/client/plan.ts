@@ -113,7 +113,7 @@ const equipments: Equipment[] = [
   eq('PC-SDB', 'pc16', 'Prise 16 A+T salle de bain (hors volume)', 'sdb', 897, 470),
 ]
 
-export const planA404: FloorPlan = {
+export const plan: FloorPlan = {
   id: 'plan-a404',
   reference: 'A404',
   title: 'Plan ÉLECTRIQUE — Carré Renaissance, Résidence Jonquille, Bât A',

@@ -31,7 +31,7 @@ export function BoardScene({ ctx, onOpen }: Props) {
         <Lighting />
         <Wall />
         <Board ctx={ctx} onOpen={onOpen} />
-        <CameraRig rows={ctx.panel.rows.length} />
+        <CameraRig rows={ctx.panel.rows.length} cols={ctx.panel.modulesPerRow} />
       </Suspense>
     </Canvas>
   )
@@ -95,7 +95,7 @@ function Board({ ctx, onOpen }: Props) {
         />
       ))}
       <LabelHighlights ctx={ctx} rows={rows} />
-      <ScanLine rows={rows} />
+      <ScanLine rows={rows} cols={ctx.panel.modulesPerRow} />
       {/* voile d'assombrissement : le tableau passe au second plan */}
       <mesh position={[0, 0, 1.7]} renderOrder={5}>
         <planeGeometry args={[600, 600]} />
@@ -139,11 +139,11 @@ function LabelHighlights({ ctx, rows }: { ctx: PanelContext; rows: number }) {
 }
 
 /** Balayage lumineux d'ouverture sur le tableau. */
-function ScanLine({ rows }: { rows: number }) {
+function ScanLine({ rows, cols }: { rows: number; cols: number }) {
   const ref = useRef<THREE.Mesh>(null)
   const mat = useRef<THREE.MeshBasicMaterial>(null)
   const start = useRef<number | null>(null)
-  const { w, h } = enclosureSize(rows)
+  const { w, h } = enclosureSize(rows, cols)
   const tex = scanTexture()
   useFrame((state) => {
     if (start.current === null) start.current = state.clock.elapsedTime
@@ -174,7 +174,7 @@ function ScanLine({ rows }: { rows: number }) {
 }
 
 /** Caméra : vue générale légèrement en perspective, vue de face pendant les transitions. */
-function CameraRig({ rows }: { rows: number }) {
+function CameraRig({ rows, cols }: { rows: number; cols: number }) {
   const ref = useRef<ComponentRef<typeof CameraControls>>(null)
   const size = useThree((s) => s.size)
   const phase = useExplorerStore((s) => s.phase)
@@ -183,7 +183,7 @@ function CameraRig({ rows }: { rows: number }) {
   const introDone = useRef(false)
 
   const D = useMemo(() => {
-    const { w, h } = enclosureSize(rows)
+    const { w, h } = enclosureSize(rows, cols)
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
     const aspect = size.width / Math.max(1, size.height)
     // marge pour la barre supérieure et les commandes
@@ -191,7 +191,7 @@ function CameraRig({ rows }: { rows: number }) {
     // sur écran étroit, on garde de la place pour la barre de commandes à droite
     const fitW = (w / 2 + (aspect < 0.8 ? 8 : 2.5)) / (tanHalf * aspect)
     return Math.max(fitH, fitW) * 1.04
-  }, [rows, size.width, size.height])
+  }, [rows, cols, size.width, size.height])
 
   useEffect(() => {
     useExplorerStore.getState().set({ canonicalDistance: D })

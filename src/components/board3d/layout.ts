@@ -1,9 +1,12 @@
 import type { Panel, PanelDevice } from '@/domain/types'
 
-/** Unités : centimètres. Le plan z = 0 correspond à la face avant du plastron. */
+/**
+ * Unités : centimètres. Le plan z = 0 correspond à la face avant du plastron.
+ * Les dimensions du coffret suivent les données du tableau (nombre de rangées, modules par rangée).
+ */
 export const MOD = 1.8
-export const COLS = 13
-export const INNER_W = COLS * MOD
+/** largeur utile d'une rangée de `cols` modules de 18 mm */
+export const innerWidth = (cols: number) => cols * MOD
 export const ROW_PITCH = 12.5
 export const FRAME_X = 3.4
 export const TOP_MARGIN = 3.2
@@ -14,12 +17,12 @@ export const NOSE_H = 4.55
 /** hauteur visuelle d'un module extrait (corps + câbles) */
 export const MODULE_VISUAL_H = 15.4
 
-export function enclosureSize(rows: number) {
-  return { w: INNER_W + FRAME_X * 2, h: rows * ROW_PITCH + TOP_MARGIN * 2 }
+export function enclosureSize(rows: number, cols: number) {
+  return { w: innerWidth(cols) + FRAME_X * 2, h: rows * ROW_PITCH + TOP_MARGIN * 2 }
 }
 
 export function rowTop(rowIndex: number, rows: number) {
-  return enclosureSize(rows).h / 2 - TOP_MARGIN - rowIndex * ROW_PITCH
+  return (rows * ROW_PITCH + TOP_MARGIN * 2) / 2 - TOP_MARGIN - rowIndex * ROW_PITCH
 }
 
 export const labelY = (rowIndex: number, rows: number) => rowTop(rowIndex, rows) - 0.9 - LABEL_H / 2
@@ -36,6 +39,7 @@ export interface DeviceSlot {
 
 export function computeSlots(panel: Panel): DeviceSlot[] {
   const rows = panel.rows.length
+  const iw = innerWidth(panel.modulesPerRow)
   const slots: DeviceSlot[] = []
   for (const row of panel.rows) {
     let col = 0
@@ -45,7 +49,7 @@ export function computeSlots(panel: Panel): DeviceSlot[] {
         device,
         row: row.index,
         col,
-        x: -INNER_W / 2 + col * MOD + width / 2,
+        x: -iw / 2 + col * MOD + width / 2,
         y: moduleY(row.index, rows),
         width,
       })

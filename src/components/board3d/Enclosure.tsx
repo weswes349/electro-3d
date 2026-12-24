@@ -2,13 +2,14 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { RoundedBox } from '@react-three/drei'
 import type { Panel } from '@/domain/types'
-import { INNER_W, LABEL_H, WINDOW_H, computeSlots, enclosureSize, labelY, moduleY, rowTop } from './layout'
+import { LABEL_H, WINDOW_H, computeSlots, enclosureSize, innerWidth, labelY, moduleY, rowTop } from './layout'
 import { labelStripTexture, shadowTexture, testStickerTexture } from './textures'
 
 /** Coffret blanc, plastron ajouré, porte-étiquettes et intérieur sombre. */
 export function Enclosure({ panel }: { panel: Panel }) {
   const rows = panel.rows.length
-  const { w, h } = enclosureSize(rows)
+  const iw = innerWidth(panel.modulesPerRow)
+  const { w, h } = enclosureSize(rows, panel.modulesPerRow)
 
   const plastronGeometry = useMemo(() => {
     const pw = w - 1.3
@@ -26,7 +27,7 @@ export function Enclosure({ panel }: { panel: Panel }) {
     shape.quadraticCurveTo(-pw / 2, -ph / 2, -pw / 2 + r, -ph / 2)
     for (const row of panel.rows) {
       const y = moduleY(row.index, rows)
-      const hw = INNER_W / 2 + 0.05
+      const hw = iw / 2 + 0.05
       const hh = WINDOW_H / 2
       const hole = new THREE.Path()
       hole.moveTo(-hw, y - hh)
@@ -46,7 +47,7 @@ export function Enclosure({ panel }: { panel: Panel }) {
     })
     geo.translate(0, 0, -0.43)
     return geo
-  }, [panel, rows, w, h])
+  }, [panel, rows, w, h, iw])
 
   const labelTextures = useMemo(
     () => panel.rows.map((row) => (row.devices.some((d) => d.boardLabel) ? labelStripTexture(row, panel.modulesPerRow) : null)),
@@ -86,12 +87,12 @@ export function Enclosure({ panel }: { panel: Panel }) {
       {panel.rows.map((row) => (
         <group key={`inside-${row.index}`} position={[0, moduleY(row.index, rows), -1.4]}>
           <mesh>
-            <planeGeometry args={[INNER_W + 0.2, WINDOW_H]} />
+            <planeGeometry args={[iw + 0.2, WINDOW_H]} />
             <meshStandardMaterial color="#121418" roughness={0.9} />
           </mesh>
           {/* rail DIN */}
           <mesh position={[0, 0, 0.05]}>
-            <boxGeometry args={[INNER_W + 0.2, 3.5, 0.1]} />
+            <boxGeometry args={[iw + 0.2, 3.5, 0.1]} />
             <meshStandardMaterial color="#9aa0a8" metalness={0.75} roughness={0.35} />
           </mesh>
         </group>
@@ -105,10 +106,10 @@ export function Enclosure({ panel }: { panel: Panel }) {
         return (
           <group key={`label-${row.index}`} position={[0, y, 0]}>
             <mesh position={[0, 0, 0.06]}>
-              <planeGeometry args={[INNER_W, LABEL_H - 0.12]} />
+              <planeGeometry args={[iw, LABEL_H - 0.12]} />
               <meshStandardMaterial map={tex} roughness={0.7} />
             </mesh>
-            <RoundedBox args={[INNER_W + 0.7, LABEL_H + 0.25, 0.32]} radius={0.12} smoothness={3} position={[0, 0, 0.2]}>
+            <RoundedBox args={[iw + 0.7, LABEL_H + 0.25, 0.32]} radius={0.12} smoothness={3} position={[0, 0, 0.2]}>
               <meshPhysicalMaterial
                 color="#cfe0ff"
                 transparent
@@ -122,7 +123,7 @@ export function Enclosure({ panel }: { panel: Panel }) {
             </RoundedBox>
             {/* liseré bleuté du porte-étiquette */}
             <mesh position={[0, LABEL_H / 2 + 0.05, 0.37]}>
-              <boxGeometry args={[INNER_W + 0.7, 0.07, 0.02]} />
+              <boxGeometry args={[iw + 0.7, 0.07, 0.02]} />
               <meshBasicMaterial color="#8fb3ff" transparent opacity={0.6} />
             </mesh>
           </group>

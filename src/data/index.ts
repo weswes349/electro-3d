@@ -1,16 +1,20 @@
 import type { Circuit, FloorPlan, InstallationDataset, Panel, PanelDevice } from '@/domain/types'
-import { buildingJonquilleA } from './jonquille/building'
-import { panelA404, panelServicesGeneraux } from './jonquille/panel-a404'
-import { planA404 } from './jonquille/plan-a404'
-import { circuitsA404 } from './jonquille/circuits-a404'
+import { building } from './client/building'
+import { panel } from './client/panel'
+import { plan } from './client/plan'
+import { circuits } from './client/circuits'
 
-/** Registre des installations. Ajouter un bâtiment = ajouter un dataset ici. */
+/**
+ * Données du client de ce site (un dépôt GitHub = un client).
+ * Pour un nouveau client, seuls les 4 fichiers de src/data/client/ changent (voir NOUVEAU-CLIENT.md).
+ * Le modèle accepte plusieurs bâtiments / tableaux : ajouter un dataset ou un tableau ici.
+ */
 export const datasets: InstallationDataset[] = [
   {
-    building: buildingJonquilleA,
-    panels: [panelA404, panelServicesGeneraux],
-    plans: [planA404],
-    circuits: circuitsA404,
+    building,
+    panels: [panel],
+    plans: [plan],
+    circuits,
   },
 ]
 
@@ -44,4 +48,5 @@ export function findPanelBySlug(slug: string | undefined): PanelContext | undefi
   return undefined
 }
 
-export const DEFAULT_PANEL_SLUG = panelA404.slug
+/** tableau ouvert à l'adresse racine du site (celle du QR code) */
+export const DEFAULT_PANEL_SLUG = panel.slug

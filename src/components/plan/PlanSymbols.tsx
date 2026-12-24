@@ -9,7 +9,7 @@ interface SymbolProps {
 }
 
 /**
- * Symboles du plan électrique, d'après la légende du plan A404
+ * Symboles du plan électrique (symboles usuels des plans d'électricité du bâtiment), d'après la légende du plan d'exemple A404
  * (PC 16A+T, interrupteurs, pot de centre, applique, RJ45, 20 A, 32 A…).
  * Dessinés autour de (0, 0), en unités du plan.
  */

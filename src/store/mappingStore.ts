@@ -37,7 +37,8 @@ export const useMappingStore = create<MappingState>()(
       },
       resetAll: () => set({ overrides: {} }),
     }),
-    { name: 'electro3d-mapping-overrides' },
+    // un stockage par site : tous les dépôts clients partagent le même domaine github.io
+    { name: `electro3d-mapping-overrides:${import.meta.env.BASE_URL}` },
   ),
 )
 

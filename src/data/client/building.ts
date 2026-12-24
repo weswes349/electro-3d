@@ -1,6 +1,7 @@
 import type { Building } from '@/domain/types'
 
-export const buildingJonquilleA: Building = {
+/** Bâtiment et logement du client (exemple : Résidence Jonquille, logement A404). */
+export const building: Building = {
   id: 'jonquille-bat-a',
   name: 'Résidence Jonquille — Bâtiment A',
   residence: 'Résidence Jonquille',
@@ -14,13 +15,6 @@ export const buildingJonquilleA: Building = {
       floorLabel: '4ᵉ étage',
       planId: 'plan-a404',
       panelIds: ['td-a404'],
-    },
-    {
-      id: 'parties-communes',
-      name: 'Parties communes',
-      floorLabel: 'Rez-de-chaussée',
-      planId: '',
-      panelIds: ['tsg-bat-a'],
     },
   ],
 }

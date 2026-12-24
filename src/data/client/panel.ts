@@ -129,7 +129,7 @@ const rows: PanelRow[] = [
   },
 ]
 
-export const panelA404: Panel = {
+export const panel: Panel = {
   id: 'td-a404',
   slug: 'residence-jonquille-bat-a',
   code: 'TD-A404',
@@ -143,21 +143,4 @@ export const panelA404: Panel = {
   statusNote: 'En service — 1 départ non repéré (D5)',
   lastInspection: '— (démonstration)',
   modeled: true,
-}
-
-/** Tableau supplémentaire listé pour illustrer le multi-tableaux (non modélisé). */
-export const panelServicesGeneraux: Panel = {
-  id: 'tsg-bat-a',
-  slug: 'residence-jonquille-bat-a-services-generaux',
-  code: 'TSG-A',
-  name: 'Tableau services généraux — Bâtiment A (démo)',
-  buildingId: 'jonquille-bat-a',
-  dwellingId: 'parties-communes',
-  enclosure: 'Non modélisé',
-  modulesPerRow: 13,
-  rows: [],
-  status: 'en-service',
-  statusNote: 'Tableau de démonstration — non modélisé',
-  lastInspection: '—',
-  modeled: false,
 }

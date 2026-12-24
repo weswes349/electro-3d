@@ -9,12 +9,12 @@ import type { Circuit } from '@/domain/types'
  * le RACCORDEMENT de chaque circuit aux équipements du plan n'est pas connu :
  * toutes les correspondances ci-dessous sont des DONNÉES DE DÉMONSTRATION
  * (`mapping: 'demo'`). Après vérification sur site, passer `mapping` à
- * 'verifie' et ajuster `equipmentIds` (identifiants définis dans plan-a404.ts).
+ * 'verifie' et ajuster `equipmentIds` (identifiants définis dans plan.ts).
  *
  * Elles peuvent aussi être modifiées directement dans l'application :
  * plan → « Modifier les correspondances » (sauvegarde locale + export JSON).
  */
-export const circuitsA404: Circuit[] = [
+export const circuits: Circuit[] = [
   /* ── Rangée 1 — I1 (type A) ─────────────────────────────── */
   {
     id: 'c-d1',

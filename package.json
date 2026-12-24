@@ -1,8 +1,8 @@
 {
   "name": "electro-3d",
   "private": true,
-  "version": "0.1.0",
-  "description": "ELECTRO 3D — jumeau numérique interactif pour la maintenance électrique (prototype)",
+  "version": "1.0.0",
+  "description": "ELECTRO 3D — tableau électrique 3D interactif et plan électrique d'un client (un dépôt par client)",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy.mjs",
+    "nouveau-client": "node scripts/nouveau-client.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
