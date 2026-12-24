@@ -1,5 +1,5 @@
 // Crée le dossier d'un nouveau client à partir de ce modèle : npm run nouveau-client -- <reference>
-// → C:\Users\…\Claude Code\Clients\<reference>  (copie du modèle, dépôt git local, dépendances installées)
+// → dossier « Clients\<reference> » à côté du modèle (copie du modèle, dépôt git local, dépendances installées)
 import { execSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'

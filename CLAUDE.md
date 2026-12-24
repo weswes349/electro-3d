@@ -1,8 +1,8 @@
 # ELECTRO 3D
 
 Tableau électrique 3D interactif + plan électrique d'un logement, ouvert en scannant un QR code.
-Un dépôt GitHub = un client. Ce dépôt est le **modèle** ; chaque client en est une copie dans
-`C:\Users\weswe\Claude Code\Clients\<reference>` (procédure : `NOUVEAU-CLIENT.md`).
+Un dépôt GitHub = un client. Le dépôt `weswes349/electro-3d` est le **modèle** ; chaque client en est une
+copie dans le dossier `Clients\<reference>`, à côté du modèle (procédure : `NOUVEAU-CLIENT.md`).
 
 ## Règles
 

@@ -1,10 +1,10 @@
 # Nouveau client — procédure et prompt
 
 Un client = un dossier sur l'ordinateur + un dépôt GitHub public + une adresse à mettre dans son QR code :
-`https://weswes349.github.io/<reference>/`
+`https://<compte-github>.github.io/<reference>/`
 
-Ce dossier (`C:\Users\weswe\Claude Code\Tableau électrique`) est le **modèle**. On ne le modifie pas pour un
-client : chaque client reçoit sa propre copie dans `C:\Users\weswe\Claude Code\Clients\<reference>`.
+Ce dossier est le **modèle** (copie de https://github.com/weswes349/electro-3d). On ne le modifie pas pour
+un client : chaque client reçoit sa propre copie dans le dossier `Clients\<reference>`, placé à côté du modèle.
 
 ---
 
@@ -12,8 +12,8 @@ client : chaque client reçoit sa propre copie dans `C:\Users\weswe\Claude Code\
 
 1. Choisis une **référence** : minuscules, chiffres et tirets, par exemple `client-0042`.
    Elle apparaît dans l'adresse publique : n'y mets ni le nom du client ni son adresse.
-2. Dans l'application Claude, onglet **Code**, ouvre une **nouvelle session** sur le dossier
-   `C:\Users\weswe\Claude Code\Tableau électrique`.
+2. Dans l'application Claude, onglet **Code**, ouvre une **nouvelle session** sur le dossier du modèle
+   (le dossier `Tableau électrique` sur l'ordinateur où le modèle a été créé).
 3. Colle le prompt ci-dessous, remplis les crochets et glisse dans le message **la photo du tableau** et
    **le plan PDF**.
 4. À la fin, Claude te donne l'adresse : crée le QR code avec le site de ton choix et colle-le sur le tableau.
@@ -29,14 +29,45 @@ Nouveau client ELECTRO 3D.
 - Correspondances vérifiées sur site, disjoncteur → équipements : [ex. « D3 = four ; D7 = prises cuisine », ou « aucune »]
 
 Suis exactement la procédure « Procédure pour Claude » de NOUVEAU-CLIENT.md, dans le modèle
-C:\Users\weswe\Claude Code\Tableau électrique, sans modifier le modèle lui-même.
+(le dossier ouvert dans cette session), sans modifier le modèle lui-même.
 Tu as mon accord pour créer le dépôt GitHub public « [client-0042] » sur mon compte et pour y publier le site.
 À la fin, donne-moi l'adresse à mettre dans le QR code et la liste de ce qui reste à vérifier sur site.
 ```
 
+### Sur un autre ordinateur (collègue)
+
+Le collègue a besoin d'un PC Windows, de l'application Claude (onglet **Code**) et de **son propre compte
+GitHub** : les sites de ses clients seront sur son compte. Il crée un dossier `ELECTRO 3D` dans ses
+Documents, ouvre une nouvelle session Claude sur ce dossier, colle le prompt ci-dessous (crochets remplis)
+et glisse la photo et le PDF dans le message. La première fois, Claude installe les outils (avec son accord)
+et lui fait se connecter à GitHub ; les fois suivantes, il passe directement au client.
+
+```text
+ELECTRO 3D — nouveau client.
+
+- Référence : [client-0042]
+- Logement à afficher : [ex. « Résidence Les Tilleuls, bât. B, logement B12, 2e étage », ou « fictif »]
+- Photo du tableau et plan électrique PDF : joints à ce message
+- Correspondances vérifiées sur site, disjoncteur → équipements : [ex. « D3 = four ; D7 = prises cuisine », ou « aucune »]
+
+1. Préparation (ne fais que ce qui manque) :
+   - vérifie que Node.js (version LTS), Git et GitHub CLI sont installés ; s'il en manque, propose-moi de les
+     installer avec winget et attends mon accord ;
+   - vérifie que GitHub CLI est connecté à mon compte (gh auth status) ; sinon lance la connexion à GitHub,
+     explique-moi simplement quoi faire (code à valider dans le navigateur) et attends que ce soit fait ;
+   - si le dossier « modele » n'existe pas dans le dossier de cette session, récupère le modèle avec
+     « gh repo clone weswes349/electro-3d modele » ; s'il existe, mets-le à jour avec « git pull ».
+2. Suis ensuite exactement la procédure « Procédure pour Claude » de modele\NOUVEAU-CLIENT.md, sans modifier
+   le modèle lui-même.
+
+Tu as mon accord pour créer le dépôt GitHub public « [client-0042] » sur mon compte et pour y publier le site.
+Réponds-moi en français, simplement. À la fin, donne-moi l'adresse à mettre dans le QR code et la liste de ce
+qui reste à vérifier sur site.
+```
+
 ### Modifier un client déjà en ligne
 
-Ouvre une session sur `C:\Users\weswe\Claude Code\Clients\<reference>` et décris la modification
+Ouvre une session sur le dossier `Clients\<reference>` du client et décris la modification
 (par exemple « D7 alimente aussi la prise du balcon, c'est vérifié »). Claude modifie les données, republie
 avec `npm run deploy` et enregistre sur GitHub.
 
@@ -50,16 +81,16 @@ Son adresse cesse de fonctionner.
 ## Procédure pour Claude
 
 Respecter `CLAUDE.md`. Répondre en français, simplement : l'utilisateur n'est pas développeur.
-Outils installés : Node `C:\Program Files\nodejs`, Git `C:\Program Files\Git\cmd`,
-GitHub CLI `C:\Program Files\GitHub CLI\gh.exe` (déjà connecté au compte `weswes349`) ; les ajouter au PATH
-du shell si besoin.
+Outils (emplacements habituels sous Windows) : Node `C:\Program Files\nodejs`, Git `C:\Program Files\Git\cmd`,
+GitHub CLI `C:\Program Files\GitHub CLI\gh.exe` ; les ajouter au PATH du shell si besoin. Le compte GitHub
+utilisé est celui connecté dans GitHub CLI (`gh auth status`) ; l'utilisateur fait lui-même la connexion.
 
 ### 1. Préparer
 
 1. Lire `CLAUDE.md`, `README.md`, `src/domain/types.ts` et les 4 fichiers d'exemple de `src/data/client/`
    (tableau TD-A404 de la Résidence Jonquille) : ils montrent le format attendu.
-2. Depuis le modèle : `npm run nouveau-client -- <reference>`. Ensuite, travailler **uniquement** dans
-   `C:\Users\weswe\Claude Code\Clients\<reference>`.
+2. Depuis le modèle : `npm install` si `node_modules` est absent, puis `npm run nouveau-client -- <reference>`.
+   Ensuite, travailler **uniquement** dans le dossier qu'il affiche (`Clients\<reference>`, à côté du modèle).
 3. Copier la photo et le PDF dans `references/` du client. Ce dossier est exclu par `.gitignore` :
    ces documents ne doivent **jamais** être publiés.
 
@@ -115,7 +146,9 @@ Textes d'après la ligne « Logement à afficher » du prompt. « fictif » → 
 
 ### 7. Publier
 
-1. `git add -A`, puis `git status` : `references/` ne doit pas apparaître. Commit.
+1. `git add -A`, puis `git status` : `references/` ne doit pas apparaître. Commit. Si git n'a pas d'identité,
+   la régler dans ce dépôt avec le login GitHub et l'adresse `<id>+<login>@users.noreply.github.com`
+   (valeurs de `gh api user`), pour ne pas exposer l'adresse e-mail de l'utilisateur.
 2. `gh repo create <reference> --public --source . --remote origin --push`
    (nom déjà pris → `<reference>-2`, et le dire à l'utilisateur).
 3. `npm run deploy` (construit le site, le publie sur la branche `gh-pages` et active GitHub Pages).
@@ -123,5 +156,5 @@ Textes d'après la ligne « Logement à afficher » du prompt. « fictif » → 
 
 ### 8. Compte rendu
 
-- L'adresse du QR code : `https://weswes349.github.io/<reference>/`.
+- L'adresse du QR code, affichée par `npm run deploy` : `https://<compte-github>.github.io/<reference>/`.
 - Ce qui reste à vérifier sur site : circuits `demo` et `a-identifier`, notes relevées sur la photo.
